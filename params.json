@@ -1,5 +1,5 @@
 {
   "preparation": {
-    "drop_zero_measurements": false
+    "drop_zero_measurements": true
   }
 }

@@ -25,9 +25,9 @@ stages:
       size: 1188
     params:
       params.json:
-        preparation.drop_zero_measurements: false
+        preparation.drop_zero_measurements: true
     outs:
     - path: data/processed/heart.csv
       hash: md5
-      md5: ab21f2524241ed14b321bcaf40c8b86e
-      size: 35921
+      md5: e76fbc6265a63a63d38ddc5ada8238c6
+      size: 29430
