@@ -87,4 +87,4 @@ LightGBM обучаются на обучающей выборке. Accuracy с�
 - `artifacts/model.pkl` — обученный пайплайн с кодировщиком и классификатором.
 - `artifacts/metrics.json` — метрики и размеры выборок.
 
-[Отчёт о ДЗ 1](reports/hw-1.md)
+[Отчёт о ДЗ 1](reports/hw-1.md) · [Отчёт о ДЗ 2](reports/hw-2.md)
