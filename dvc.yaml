@@ -1,0 +1,17 @@
+stages:
+  get_data:
+    cmd: uv run --locked python -m src.get_data
+    deps:
+      - src/get_data.py
+    outs:
+      - data/raw/heart.csv
+  prepare_data:
+    cmd: uv run --locked python -m src.prepare_data
+    deps:
+      - src/prepare_data.py
+      - data/raw/heart.csv
+    params:
+      - params.json:
+          - preparation.drop_zero_measurements
+    outs:
+      - data/processed/heart.csv

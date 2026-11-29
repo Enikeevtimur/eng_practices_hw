@@ -1,0 +1,33 @@
+schema: '2.0'
+stages:
+  get_data:
+    cmd: uv run --locked python -m src.get_data
+    deps:
+    - path: src/get_data.py
+      hash: md5
+      md5: dd6497e6a849331e5d2010d8ec443435
+      size: 3034
+    outs:
+    - path: data/raw/heart.csv
+      hash: md5
+      md5: ab21f2524241ed14b321bcaf40c8b86e
+      size: 35921
+  prepare_data:
+    cmd: uv run --locked python -m src.prepare_data
+    deps:
+    - path: data/raw/heart.csv
+      hash: md5
+      md5: ab21f2524241ed14b321bcaf40c8b86e
+      size: 35921
+    - path: src/prepare_data.py
+      hash: md5
+      md5: 7a7f045e940c812d1ab02674553eed05
+      size: 1188
+    params:
+      params.json:
+        preparation.drop_zero_measurements: false
+    outs:
+    - path: data/processed/heart.csv
+      hash: md5
+      md5: ab21f2524241ed14b321bcaf40c8b86e
+      size: 35921

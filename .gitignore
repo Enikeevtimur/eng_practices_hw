@@ -6,6 +6,5 @@ __pycache__/
 .env.*
 kaggle.json
 access_token
-/data/raw/
 /artifacts/
 .DS_Store
