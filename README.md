@@ -106,7 +106,8 @@ uv run --locked mlflow server --host 127.0.0.1 --port 5000 --workers 1 \
 uv run --locked python -m src.experiments
 ```
 
-Откройте [MLflow](http://127.0.0.1:5000) и выберите эксперимент `heart-disease-hw3`.
+Откройте [MLflow](http://127.0.0.1:5000), выберите `heart-disease-hw3` и перейдите
+в **Model training → Runs**.
 В полном архиве ДЗ 3 уже есть `mlflow.db` и `mlartifacts/` с результатами. Чтобы их
 посмотреть, достаточно запустить сервер. Каждый запуск скрипта добавляет три
 новых run. Если порт 5000 занят, укажите другой порт при запуске сервера и передайте
