@@ -5,13 +5,37 @@ stages:
       - src/get_data.py
     outs:
       - data/raw/heart.csv
-  prepare_data:
-    cmd: uv run --locked python -m src.prepare_data
+  prepare:
+    cmd: uv run --locked python -m src.prepare
     deps:
+      - src/prepare.py
       - src/prepare_data.py
+      - src/train.py
       - data/raw/heart.csv
     params:
       - params.json:
           - preparation.drop_zero_measurements
+      - split
     outs:
       - data/processed/heart.csv
+      - data/split/train.csv
+      - data/split/test.csv
+  train:
+    cmd: uv run --locked python -m src.train_pipeline
+    deps:
+      - src/train_pipeline.py
+      - src/train.py
+      - data/split/train.csv
+    params:
+      - model
+    outs:
+      - artifacts/pipeline/model.pkl
+  evaluate:
+    cmd: uv run --locked python -m src.evaluate
+    deps:
+      - src/evaluate.py
+      - src/train.py
+      - data/split/test.csv
+      - artifacts/pipeline/model.pkl
+    metrics:
+      - artifacts/pipeline/metrics.json

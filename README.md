@@ -14,7 +14,7 @@
 ## Установка
 
 Понадобятся Git и [uv](https://docs.astral.sh/uv/getting-started/installation/).
-Распакуйте ZIP целиком и запускайте команды из папки `heart-disease-dvc`.
+Распакуйте ZIP целиком и запускайте команды из папки `heart-disease-pipeline`.
 В архив входят Git-история с тегами и локальное хранилище DVC `.dvc/storage`.
 
 На macOS установите системную зависимость LightGBM командой `brew install libomp`.
@@ -26,18 +26,26 @@ uv sync --locked
 
 При необходимости uv скачает Python 3.12. Зависимости устанавливаются из `uv.lock`.
 
-## Загрузка данных
+## Пайплайн ДЗ 4
 
 ```bash
-uv run dvc repro
+uv run --locked dvc repro
+uv run --locked dvc dag
 ```
 
-Этап `get_data` запускает `uv run python -m src.get_data`, скачивает публичный архив
-Kaggle и сохраняет исходный CSV в `data/raw/heart.csv`. Этап `prepare_data`
-создаёт `data/processed/heart.csv` по параметрам из `params.json`. Оба файла
-отслеживает DVC. Для принудительного повторного запуска обоих этапов используйте
-`uv run dvc repro --force`. Если Kaggle требует авторизацию, передайте API-токен
-через переменную окружения `KAGGLE_API_TOKEN`.
+- `get_data` скачивает архив Kaggle и сохраняет `data/raw/heart.csv`.
+- `prepare` применяет фильтрацию из `params.json`, сохраняет подготовленный CSV
+  и делит его на `data/split/train.csv` и `data/split/test.csv`.
+- `train` обучает LightGBM на `train.csv` и сохраняет `artifacts/pipeline/model.pkl`.
+- `evaluate` оценивает модель на `test.csv` и записывает accuracy, F1 и ROC-AUC
+  в `artifacts/pipeline/metrics.json`.
+
+Модель и параметры разбиения заданы в `params.yaml`. Для проверки выборочного
+пересчёта измените `model.n_estimators` со 100 до 160 и повторите `dvc repro`.
+При первом прогоне с этим значением пересчитаются `train` и `evaluate`.
+Чтобы восстановить уже сохранённые результаты без запроса к Kaggle, используйте
+`uv run --locked dvc pull`. Если Kaggle запросит авторизацию при загрузке,
+передайте токен через `KAGGLE_API_TOKEN`.
 
 ## Восстановление версий данных
 
@@ -54,6 +62,7 @@ uv run dvc pull
 uv run dvc status
 
 git switch main
+uv run dvc pull
 ```
 
 В `data-v1` подготовленный набор содержит 918 строк, в `data-v2` — 746.
@@ -114,4 +123,4 @@ uv run --locked python -m src.experiments
 соответствующий URL через `MLFLOW_TRACKING_URI` при запуске экспериментов.
 
 [Отчёт о ДЗ 1](reports/hw-1.md) · [Отчёт о ДЗ 2](reports/hw-2.md) ·
-[Отчёт о ДЗ 3](reports/hw-3.md)
+[Отчёт о ДЗ 3](reports/hw-3.md) · [Отчёт о ДЗ 4](reports/hw-4.md)

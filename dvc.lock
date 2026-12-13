@@ -31,3 +31,97 @@ stages:
       hash: md5
       md5: e76fbc6265a63a63d38ddc5ada8238c6
       size: 29430
+  prepare:
+    cmd: uv run --locked python -m src.prepare
+    deps:
+    - path: data/raw/heart.csv
+      hash: md5
+      md5: ab21f2524241ed14b321bcaf40c8b86e
+      size: 35921
+    - path: src/prepare.py
+      hash: md5
+      md5: 44ea4641a6d1895f0b075c2fc396d724
+      size: 892
+    - path: src/prepare_data.py
+      hash: md5
+      md5: 7a7f045e940c812d1ab02674553eed05
+      size: 1188
+    - path: src/train.py
+      hash: md5
+      md5: 0937a05c1c3d93e8e3c727c91391d81c
+      size: 2244
+    params:
+      params.yaml:
+        split:
+          test_size: 0.2
+          random_state: 42
+      params.json:
+        preparation.drop_zero_measurements: true
+    outs:
+    - path: data/processed/heart.csv
+      hash: md5
+      md5: e76fbc6265a63a63d38ddc5ada8238c6
+      size: 29430
+    - path: data/split/test.csv
+      hash: md5
+      md5: 8e3db16e3da81d3fc5ea76ae550d5dfc
+      size: 6173
+    - path: data/split/train.csv
+      hash: md5
+      md5: 88852427de72ef09b03ea06300383c1e
+      size: 24323
+  train:
+    cmd: uv run --locked python -m src.train_pipeline
+    deps:
+    - path: data/split/train.csv
+      hash: md5
+      md5: 88852427de72ef09b03ea06300383c1e
+      size: 24323
+    - path: src/train.py
+      hash: md5
+      md5: 0937a05c1c3d93e8e3c727c91391d81c
+      size: 2244
+    - path: src/train_pipeline.py
+      hash: md5
+      md5: 9e17904b5e775f2c94d2978c270cac53
+      size: 914
+    params:
+      params.yaml:
+        model:
+          objective: binary
+          n_estimators: 100
+          learning_rate: 0.1
+          num_leaves: 7
+          min_child_samples: 30
+          random_state: 42
+          n_jobs: 1
+          verbosity: -1
+    outs:
+    - path: artifacts/pipeline/model.pkl
+      hash: md5
+      md5: 214ed73e1ec7d295b43f6027e46b6ac1
+      size: 96824
+  evaluate:
+    cmd: uv run --locked python -m src.evaluate
+    deps:
+    - path: artifacts/pipeline/model.pkl
+      hash: md5
+      md5: 214ed73e1ec7d295b43f6027e46b6ac1
+      size: 96824
+    - path: data/split/test.csv
+      hash: md5
+      md5: 8e3db16e3da81d3fc5ea76ae550d5dfc
+      size: 6173
+    - path: src/evaluate.py
+      hash: md5
+      md5: 7b3dc35ac5b2bfbff981b14869cdb995
+      size: 968
+    - path: src/train.py
+      hash: md5
+      md5: 0937a05c1c3d93e8e3c727c91391d81c
+      size: 2244
+    outs:
+    - path: artifacts/pipeline/metrics.json
+      hash: md5
+      md5: e3541bdd4dae1a2f2e66643b4221d976
+      size: 118
