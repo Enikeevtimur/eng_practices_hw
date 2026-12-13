@@ -44,6 +44,7 @@ def load_dataset() -> tuple[pd.DataFrame, dict[str, str]]:
         raise SystemExit(f"{PROCESSED_PATH} не совпадает с {DATA_VERSION}. Выполните dvc pull.")
 
     tags = {
+        "mlflow.source.name": Path(__file__).resolve().relative_to(PROJECT_ROOT).as_posix(),
         "data_version": DATA_VERSION,
         "data_md5": actual,
         "data_git_commit": git("rev-parse", f"{DATA_VERSION}^{{commit}}"),
