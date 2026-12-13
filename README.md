@@ -87,4 +87,30 @@ LightGBM обучаются на обучающей выборке. Accuracy с�
 - `artifacts/model.pkl` — обученный пайплайн с кодировщиком и классификатором.
 - `artifacts/metrics.json` — метрики и размеры выборок.
 
-[Отчёт о ДЗ 1](reports/hw-1.md) · [Отчёт о ДЗ 2](reports/hw-2.md)
+## Эксперименты в MLflow
+
+В ветке `main` восстановите подготовленный датасет `data-v2` и запустите сервер
+из корня проекта:
+
+```bash
+uv sync --locked
+uv run --locked dvc pull
+uv run --locked mlflow server --host 127.0.0.1 --port 5000 --workers 1 \
+  --backend-store-uri sqlite:///mlflow.db \
+  --artifacts-destination ./mlartifacts --default-artifact-root mlflow-artifacts:/
+```
+
+В другом терминале из той же папки выполните:
+
+```bash
+uv run --locked python -m src.experiments
+```
+
+Откройте [MLflow](http://127.0.0.1:5000) и выберите эксперимент `heart-disease-hw3`.
+В полном архиве ДЗ 3 уже есть `mlflow.db` и `mlartifacts/` с результатами. Чтобы их
+посмотреть, достаточно запустить сервер. Каждый запуск скрипта добавляет три
+новых run. Если порт 5000 занят, укажите другой порт при запуске сервера и передайте
+соответствующий URL через `MLFLOW_TRACKING_URI` при запуске экспериментов.
+
+[Отчёт о ДЗ 1](reports/hw-1.md) · [Отчёт о ДЗ 2](reports/hw-2.md) ·
+[Отчёт о ДЗ 3](reports/hw-3.md)

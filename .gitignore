@@ -7,4 +7,6 @@ __pycache__/
 kaggle.json
 access_token
 /artifacts/
+/mlartifacts/
+/mlflow.db*
 .DS_Store

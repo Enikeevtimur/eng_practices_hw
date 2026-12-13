@@ -6,7 +6,7 @@ from lightgbm import LGBMClassifier
 from sklearn.compose import ColumnTransformer
 from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 from src.get_data import DATA_PATH, PROJECT_ROOT
@@ -14,6 +14,23 @@ from src.get_data import DATA_PATH, PROJECT_ROOT
 CATEGORICAL_COLUMNS = ["Sex", "ChestPainType", "RestingECG", "ExerciseAngina", "ST_Slope"]
 TARGET = "HeartDisease"
 RANDOM_STATE = 42
+
+
+def make_baseline() -> Pipeline:
+    preprocessing = ColumnTransformer(
+        [
+            (
+                "categorical",
+                OneHotEncoder(handle_unknown="ignore", sparse_output=False),
+                CATEGORICAL_COLUMNS,
+            )
+        ],
+        remainder="passthrough",
+    ).set_output(transform="pandas")
+    return make_pipeline(
+        preprocessing,
+        LGBMClassifier(objective="binary", random_state=RANDOM_STATE, n_jobs=1, verbosity=-1),
+    )
 
 
 def main() -> None:
@@ -27,20 +44,7 @@ def main() -> None:
         features, target, test_size=0.2, random_state=RANDOM_STATE, stratify=target
     )
 
-    preprocessing = ColumnTransformer(
-        [
-            (
-                "categorical",
-                OneHotEncoder(handle_unknown="ignore", sparse_output=False),
-                CATEGORICAL_COLUMNS,
-            )
-        ],
-        remainder="passthrough",
-    ).set_output(transform="pandas")
-    model = make_pipeline(
-        preprocessing,
-        LGBMClassifier(objective="binary", random_state=RANDOM_STATE, n_jobs=1, verbosity=-1),
-    )
+    model = make_baseline()
     model.fit(x_train, y_train)
 
     metrics = {
